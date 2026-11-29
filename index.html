@@ -166,7 +166,8 @@ body.tshow #hint{visibility:hidden}
 @media print{body>*:not(#printArea){display:none!important}body{overflow:visible;background:#fff}#printArea{display:block}#printArea img{display:block}}
 /* 1.3 휴대폰 너비 */
 .m-only{display:none}
-@media(max-width:640px){#top{gap:2px;padding:0 8px}#top button{white-space:nowrap;flex:none}#bHome{padding:0 6px;font-size:16px;gap:5px}#top .sub{display:none}#top .ib{width:34px}#bA4{font-size:0;gap:0;padding:0 10px}#saveState{font-size:0;gap:0;padding:0;width:22px;justify-content:center;margin:0}#dock{gap:0;padding:5px}#dock button{width:46px;font-size:11px;white-space:nowrap}#dock i{margin:8px 2px}#empty p.pc-only{display:none}#empty p.m-only{display:block}}
+@media(max-width:640px){#opts{width:calc(100vw - 16px)}#top{gap:2px;padding:0 8px}#top button{white-space:nowrap;flex:none}#bHome{padding:0 6px;font-size:16px;gap:5px}#top .sub{display:none}#top .ib{width:34px}#bA4{font-size:0;gap:0;padding:0 10px}#saveState{font-size:0;gap:0;padding:0;width:22px;justify-content:center;margin:0}#dock{gap:0;padding:5px}#dock button{width:46px;font-size:11px;white-space:nowrap}#dock i{margin:8px 2px}#empty p.pc-only{display:none}#empty p.m-only{display:block}}
+@media(max-width:380px){#top{padding:0 6px;gap:1px}#top .ib{width:30px}#bHome{padding:0 4px}}
 </style>
 </head>
 <body>
@@ -204,6 +205,7 @@ body.tshow #hint{visibility:hidden}
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></symbol>
 <symbol id="i-zup" viewBox="0 0 24 24"><rect x="3" y="9" width="12" height="12" rx="2"/><path d="M10 3h9a2 2 0 012 2v9"/></symbol>
 <symbol id="i-zdn" viewBox="0 0 24 24"><rect x="9" y="3" width="12" height="12" rx="2"/><path d="M14 21H5a2 2 0 01-2-2v-9"/></symbol>
+<symbol id="i-orig" viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></symbol>
 <symbol id="i-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="10" height="10" rx="1.5"/><circle cx="15" cy="9" r="6"/></symbol>
 <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></symbol>
 </defs></svg>
@@ -212,6 +214,7 @@ body.tshow #hint{visibility:hidden}
   <button id="bHome" title="처음 화면으로"><svg width="20" height="20"><use href="#i-home"/></svg><b>샘그림</b></button><small class="sub">선생님을 위한 그림 다듬기</small>
   <button class="ib" id="bUndo" title="되돌리기 (Ctrl+Z)"><svg width="22" height="22"><use href="#i-undo"/></svg></button>
   <button class="ib" id="bRedo" title="다시 (Ctrl+Y)"><svg width="22" height="22"><use href="#i-redo"/></svg></button>
+  <button class="ib" id="bOrig" title="처음 원본으로 (누르면 한 번 더 묻습니다)" aria-label="처음 원본으로"><svg width="22" height="22"><use href="#i-orig"/></svg></button>
   <span class="sp"></span>
   <button class="ib" id="bInfo" title="알아두세요"><svg width="22" height="22"><use href="#i-info"/></svg></button>
   <button class="pill g" id="bA4" title="출력물에서 보기" aria-label="출력물에서 보기"><svg width="20" height="20"><use href="#i-page"/></svg>출력물에서 보기</button>
@@ -660,6 +663,8 @@ function shapeGeom(s){
   const heads=[];if(he)heads.push(head(s.x2,s.y2,ux,uy));if(hs)heads.push(head(s.x1,s.y1,-ux,-uy));
   return {ax,ay,bx,by,heads};
 }
+/* 도형 채우기 색: 없으면 null. 'white' 는 1.3 까지 저장한 값 */
+const fillCol=s=>!s.fill||s.fill==='none'?null:s.fill==='white'?'#ffffff':norm(s.fill);
 function drawShape(g,s){
   const HW=s.halo?Math.max(1.2,s.w*.7):0;
   const pass=(lw,col,halo)=>{
@@ -670,8 +675,8 @@ function drawShape(g,s){
       for(const h of q.heads){g.beginPath();g.moveTo(h[0][0],h[0][1]);g.lineTo(h[1][0],h[1][1]);g.lineTo(h[2][0],h[2][1]);g.closePath();g.fill();if(halo)g.stroke()}
     }else{
       const r=rectOf(s);
-      if(s.shape==='rect'){if(!halo&&s.fill==='white'){g.fillStyle='#fff';g.fillRect(r.x,r.y,r.w,r.h)}g.strokeRect(r.x,r.y,r.w,r.h)}
-      else{g.beginPath();g.ellipse(r.x+r.w/2,r.y+r.h/2,Math.max(.5,r.w/2),Math.max(.5,r.h/2),0,0,Math.PI*2);if(!halo&&s.fill==='white'){g.fillStyle='#fff';g.fill()}g.stroke()}
+      if(s.shape==='rect'){if(!halo&&fillCol(s)){g.fillStyle=fillCol(s);g.fillRect(r.x,r.y,r.w,r.h)}g.strokeRect(r.x,r.y,r.w,r.h)}
+      else{g.beginPath();g.ellipse(r.x+r.w/2,r.y+r.h/2,Math.max(.5,r.w/2),Math.max(.5,r.h/2),0,0,Math.PI*2);if(!halo&&fillCol(s)){g.fillStyle=fillCol(s);g.fill()}g.stroke()}
     }
     g.restore();
   };
@@ -887,9 +892,8 @@ function drawSelection(){
     if(i.type==='piece'&&!i.move)continue;
     const b=bounds(i),isSel=i.id===S.sel;
     const inM=S.multi.includes(i.id);
-    if(!isSel&&!inM&&i.type!=='cover')continue;
-    if(!isSel&&!inM&&S.tool!=='sel'&&S.tool!=='text')continue;
-    cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=(isSel||inM?2.2:1)*k;cx.strokeStyle=isSel||inM?'#3182f6':'rgba(49,130,246,.4)';
+    if(!isSel&&!inM)continue;
+    cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2.2*k;cx.strokeStyle='#3182f6';
     cx.strokeRect(b.x,b.y,b.w,b.h);cx.restore();
   }
   const hs=it&&S.multi.length<2&&handlePointsOf(it);if(hs)for(const hd of hs)drawHandle(hd.x,hd.y,k);
@@ -997,7 +1001,7 @@ function hitShape(s,p){
   const tol=Math.max(s.w/2,8/zoomEff());
   if(s.shape==='line'||s.shape==='arrow')return distSeg(p,{x:s.x1,y:s.y1},{x:s.x2,y:s.y2})<=tol+(s.head!=='none'?s.w*s.hm*.3:0);
   const r=rectOf(s);
-  if(s.fill==='white'&&inRect(p,r))return true;
+  if(fillCol(s)){if(s.shape==='rect'){if(inRect(p,r))return true}else if(Math.hypot((p.x-r.x-r.w/2)/(r.w/2||1),(p.y-r.y-r.h/2)/(r.h/2||1))<=1)return true}
   if(s.shape==='rect'){const out={x:r.x-tol,y:r.y-tol,w:r.w+2*tol,h:r.h+2*tol},inn={x:r.x+tol,y:r.y+tol,w:r.w-2*tol,h:r.h-2*tol};return inRect(p,out)&&!(inn.w>0&&inn.h>0&&inRect(p,inn))}
   const cx2=r.x+r.w/2,cy2=r.y+r.h/2,a=r.w/2||1,b=r.h/2||1,d=Math.hypot((p.x-cx2)/a,(p.y-cy2)/b);
   return Math.abs(d-1)*Math.min(a,b)<=tol;
@@ -1269,9 +1273,24 @@ function buildSrc(){
   }
   S.src=c;S.srcW=c.width;S.srcH=c.height;
 }
-function setXf(p){
+/* 샘그림 안의 확인 창 (파일 미리보기처럼 브라우저 확인 창이 막히는 곳에서도 동작) */
+function ask(msg){
+  return new Promise(done=>{
+    if(document.querySelector('#mAsk')){done(false);return}
+    const m=document.createElement('div');m.className='modal on';m.id='mAsk';m.style.zIndex=95;
+    m.innerHTML='<div class="sheet" role="alertdialog" aria-modal="true"><p id="askMsg" style="margin:0 0 16px;font-weight:600"></p><div style="display:flex;gap:8px"><button class="btn n" id="askNo" style="flex:1">취소</button><button class="btn p" id="askYes" style="flex:1">계속</button></div></div>';
+    document.body.appendChild(m);m.querySelector('#askMsg').textContent=msg;
+    const end=v=>{document.removeEventListener('keydown',key,true);m.remove();done(v)};
+    const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}else if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopPropagation()}};
+    document.addEventListener('keydown',key,true);
+    m.addEventListener('pointerdown',e=>{if(e.target===m){e.preventDefault();end(false)}});
+    m.querySelector('#askNo').onclick=()=>end(false);m.querySelector('#askYes').onclick=()=>end(true);
+    m.querySelector('#askNo').focus();
+  });
+}
+async function setXf(p){
   if(!S.src)return;
-  if(S.items.length&&!confirm('회전·반전을 바꾸면 만들어 둔 글자·도형·지운 곳이 모두 사라집니다. 계속할까요?')){syncUI();return}
+  if(S.items.length&&!await ask('회전·반전을 바꾸면 만들어 둔 글자·도형·지운 곳이 모두 사라집니다. 계속할까요?')){syncUI();return}
   S.xf={...S.xf,...p};S.items=[];S.sel=null;S.ocr=[];buildSrc();S.crop={x:0,y:0,w:S.srcW,h:S.srcH};
   S.fit=true;commit();syncUI();render();
 }
@@ -1283,9 +1302,10 @@ function B(html,fn,o={}){const b=el('button','ob'+(o.on?' on':'')+(o.cls?' '+o.c
 const sep=()=>el('span','sep');
 const lab=t=>el('span','lab',t);
 const COLORS=['#000000','#ffffff','#d93025','#1a5fd0','#188038'];
-function colorRow(cur,set){
+const FILLS=['#ffffff','#d9d9d9','#a6a6a6','#000000'];
+function colorRow(cur,set,list=COLORS){
   const f=document.createDocumentFragment();
-  COLORS.forEach(c=>{const s=el('button','sw'+(cur.toLowerCase()===c?' on':''));s.style.background=c;s.title=c;s.onmousedown=e=>e.preventDefault();s.onclick=()=>set(c,true);f.appendChild(s)});
+  list.forEach(c=>{const s=el('button','sw'+(cur.toLowerCase()===c?' on':''));s.style.background=c;s.title=c;s.onmousedown=e=>e.preventDefault();s.onclick=()=>set(c,true);f.appendChild(s)});
   const rb=el('span','sw rb');const inp=el('input');inp.type='color';inp.value=norm(cur);inp.title='다른 색';
   inp.oninput=()=>set(inp.value,false);inp.onchange=()=>set(inp.value,true);rb.appendChild(inp);f.appendChild(rb);
   f.appendChild(B(ic('drop',20),()=>startPick(c=>set(c,true)),{cls:'sq',title:'스포이트: 그림에서 색 가져오기'}));
@@ -1367,9 +1387,9 @@ function refreshList(){
     const d=el('button','',ic('trash',16));d.title=i.type==='piece'&&!i.move?'되돌리기(원래대로)':'삭제';d.onclick=e=>{e.stopPropagation();S.items=S.items.filter(x=>x!==i);if(S.sel===i.id)S.sel=null;commit();buildOpts();render()};li.append(d);ul.append(li)});
   $('#objEmpty').style.display=S.items.length?'none':'';
 }
-function resetAll(){
+async function resetAll(){
   if(!S.src)return;
-  if(!confirm('자르기·보정·추가한 것을 모두 처음 상태로 되돌립니다. (되돌리기로 다시 살릴 수 있어요) 계속할까요?'))return;
+  if(!await ask('자르기·보정·추가한 것을 모두 처음 상태로 되돌립니다. (되돌리기로 다시 살릴 수 있어요) 계속할까요?'))return;
   S.xf={rot:0,fh:false,fv:false,angle:0};buildSrc();S.crop={x:0,y:0,w:S.srcW,h:S.srcH};S.items=[];S.sel=null;S.cand=null;S.ocr=[];S.adj={...PRESETS.orig};
   S.tool='sel';S.panel=null;S.fit=true;reprocess();commit();syncUI();syncDock();render();toast('처음 상태로 되돌렸습니다.');
 }
@@ -1378,9 +1398,9 @@ function emptyState(){
   cv.style.display='none';$('#empty').style.display='';$('#side').style.display='none';$('#zList').classList.remove('on');$('#opts').style.display='none';
   syncDock();updateHint();updUndo();
 }
-function closeDoc(i){
+async function closeDoc(i){
   if(!DOCS[i])return;
-  if(!confirm('이 그림을 목록에서 닫습니다. 저장하지 않은 편집은 사라집니다. 계속할까요?'))return;
+  if(!await ask('이 그림을 목록에서 닫습니다. 저장하지 않은 편집은 사라집니다. 계속할까요?'))return;
   const wasCur=i===cur,curDoc=DOCS[cur];if(!wasCur)stashDoc();
   DOCS.splice(i,1);
   if(!DOCS.length){cur=-1;emptyState();saveSoon();return}
@@ -1388,7 +1408,7 @@ function closeDoc(i){
   refreshDocs();saveSoon();
 }
 function newImage(){closeDoc(cur)}
-$('#bReset').onclick=resetAll;$('#bNew').onclick=newImage;
+$('#bReset').onclick=resetAll;$('#bOrig').onclick=resetAll;$('#bNew').onclick=newImage;
 $('#zList').onclick=()=>{const s=$('#side');if(s.style.display==='flex'){s.style.display='none';$('#zList').classList.remove('on')}else showSide(sideTab)};
 let sideTab='docs';
 function showSide(tab){
@@ -1455,9 +1475,13 @@ function itemRows(it){
     if(ln){r1.append(sep());[['none','—'],['end','→'],['both','↔']].forEach(([k,t])=>r1.append(B(t,()=>upd(()=>{it.head=k;it.shape=k==='none'?'line':'arrow'}),{on:it.head===k,title:'끝 모양'})))}
     rows.push(r1);
     const r2=el('div','r');r2.append(colorRow(it.color,(c,done)=>{it.color=c;if(done){commit();buildOpts()}render()}),sep(),B('점선',()=>upd(()=>{it.dash=!it.dash}),{on:it.dash}),B('흰 테두리',()=>upd(()=>{it.halo=!it.halo}),{on:it.halo,title:'어두운 배경 위에서도 잘 보이도록 흰 테두리를 얇게 둘러요'}));
-    if(!ln)r2.append(B('안쪽 흰색',()=>upd(()=>{it.fill=it.fill==='white'?'none':'white'}),{on:it.fill==='white'}));
     r2.append(...zBtns(it),B(ic('copy',20),dupSel,{cls:'sq',title:'복제 (Ctrl+D)'}),B(ic('trash',20),delSel,{cls:'sq dng',title:'삭제'}));
     rows.push(r2);
+    if(!ln){
+      const r3=el('div','r');r3.append(lab('채우기'),B('없음',()=>upd(()=>{it.fill='none'}),{on:!fillCol(it)}),
+        colorRow(fillCol(it)||'',(c,done)=>{it.fill=c;if(done){commit();buildOpts()}render()},FILLS));
+      rows.push(r3);
+    }
   }else if(it.type==='cover'){
     const r=el('div','r');r.append(lab('채우기'),B('주변색',()=>upd(()=>{it.mode='auto'}),{on:it.mode==='auto'}),B('흰색',()=>upd(()=>{it.mode='solid';it.color='#ffffff'}),{on:it.mode==='solid'&&it.color==='#ffffff'}),
       B(ic('drop',20)+'스포이트',()=>startPick(c=>upd(()=>{it.mode='solid';it.color=c})),{title:'그림에서 색 가져오기'}),sep(),
@@ -1652,7 +1676,7 @@ $('#bSvg').onclick=()=>{
       for(const h of q.heads)gx+='<polygon points="'+h.map(pp=>X(pp[0])+','+Y(pp[1])).join(' ')+'" fill="'+col+'"/>';
       parts.push(gx+'</g>');
     }else{
-      const r=rectOf(s),fill=s.fill==='white'?'#ffffff':'none';
+      const r=rectOf(s),fill=fillCol(s)||'none';
       if(hw){if(s.shape==='rect')parts.push('<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+(r.w*sx).toFixed(2)+'" height="'+(r.h*sy).toFixed(2)+'" fill="none" stroke="#ffffff" stroke-width="'+hsw+'"'+dash+'/>');else parts.push('<ellipse cx="'+X(r.x+r.w/2)+'" cy="'+Y(r.y+r.h/2)+'" rx="'+(r.w/2*sx).toFixed(2)+'" ry="'+(r.h/2*sy).toFixed(2)+'" fill="none" stroke="#ffffff" stroke-width="'+hsw+'"'+dash+'/>')}
       if(s.shape==='rect')parts.push('<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+(r.w*sx).toFixed(2)+'" height="'+(r.h*sy).toFixed(2)+'" fill="'+fill+'" stroke="'+col+'" stroke-width="'+sw+'"'+dash+'/>');
       else parts.push('<ellipse cx="'+X(r.x+r.w/2)+'" cy="'+Y(r.y+r.h/2)+'" rx="'+(r.w/2*sx).toFixed(2)+'" ry="'+(r.h/2*sy).toFixed(2)+'" fill="'+fill+'" stroke="'+col+'" stroke-width="'+sw+'"'+dash+'/>');
@@ -1762,10 +1786,10 @@ $('#saveState').onclick=()=>$('#bSave').click();
 window.addEventListener('beforeunload',e=>{if(S.src&&snapshot()!==savedSnap){e.preventDefault();e.returnValue=''}});
 
 /* ================= 처음 화면(홈) ================= */
-$('#bHome').onclick=()=>{
+$('#bHome').onclick=async()=>{
   if(!S.src)return;
   const dirty=DOCS.some((d,i)=>(i===cur?snapshot():d.snap)!==(i===cur?savedSnap:(d.base||d.snap)));
-  if(dirty&&!confirm('처음 화면으로 갑니다. 저장하지 않은 편집은 사라집니다. 계속할까요?'))return;
+  if(dirty&&!await ask('처음 화면으로 갑니다. 저장하지 않은 편집은 사라집니다. 계속할까요?'))return;
   DOCS.length=0;cur=-1;docSeq=0;emptyState();refreshDocs();updSaveState();
 };
 
@@ -1780,7 +1804,7 @@ $('#bAiView').onclick=()=>{$('#mInfo').classList.remove('on');$('#aiTxt').value=
 </script>
 <script>
 /* 버전 표시: 여기 한 곳만 고치면 첫 화면과 ⓘ 에 같이 바뀜 */
-const SAEM_VERSION="1.3", SAEM_DATE="2026-11-28";
+const SAEM_VERSION="1.4", SAEM_DATE="2026-11-28";
 document.querySelectorAll(".saemVer").forEach(e=>e.textContent=SAEM_VERSION+" · "+SAEM_DATE);
 /* 내려받기 링크: 웹에서 열었을 때만 보임. 지금 페이지 파일을 그대로 저장 */
 if(/^https?:$/.test(location.protocol))document.querySelectorAll(".saemDl").forEach(e=>{e.hidden=false;const a=e.querySelector("a");a.setAttribute("download","샘그림_"+SAEM_VERSION+".html");a.addEventListener("click",ev=>ev.stopPropagation())});
