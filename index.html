@@ -45,6 +45,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
 #zoomBox button{height:34px;min-width:34px;padding:0 9px;border-radius:10px;font-size:13px;font-weight:600;color:#4e5968;display:grid;place-items:center}
 #zoomBox button:hover{background:#f2f4f6}
 #zoomBox span{font-size:12.5px;color:var(--sub);min-width:46px;text-align:center}
+#ring{position:fixed;z-index:24;pointer-events:none;display:none;border-radius:50%;border:1.5px solid #3182f6;box-shadow:0 0 0 1px rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.85);transform:translate(-50%,-50%)}
 #dock{position:fixed;z-index:25;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:stretch;gap:2px;max-width:calc(100vw - 16px);overflow-x:auto;background:var(--card);border-radius:22px;box-shadow:0 6px 28px rgba(25,31,40,.18);padding:6px}
 #dock button{flex:none;width:58px;padding:7px 0 5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#6b7684}
 #dock button:hover:not(:disabled){background:#f2f4f6}
@@ -180,6 +181,7 @@ body.tshow #hint{visibility:hidden}
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-sel" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
 <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="1" stroke-dasharray="2.6 2.2"/><path d="M13 13l8 8M21 15.5V21h-5.5"/></symbol>
 <symbol id="i-adj" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></symbol>
@@ -241,7 +243,7 @@ body.tshow #hint{visibility:hidden}
       <button class="btn n" id="bSample">예시 그림으로 해 보기</button>
     </div>
     
-    <small>처리는 이 컴퓨터 안에서만 이루어지고 서버로 보내지 않습니다.<br>made by 1min<br><span class="saemVer" style="color:#b0b8c1;font-size:12px"></span><span class="saemDl" hidden><br><a href="" style="color:inherit;font-weight:700;text-decoration:underline">HTML 파일 내려받기</a><br>받은 파일은 두 번 클릭하면 PC 브라우저에서 열립니다</span></small>
+    <small>처리는 이 컴퓨터 안에서만 이루어지고 서버로 보내지 않습니다.<br>made by 1min<br><span class="saemVer" data-short style="color:#b0b8c1;font-size:12px"></span><span class="saemDl" hidden><br><a href="" style="color:inherit;font-weight:700;text-decoration:underline">HTML 파일 내려받기</a><br>받은 파일은 두 번 클릭하면 PC 브라우저에서 열립니다</span></small>
   </div>
   <canvas id="cv"></canvas>
 </div>
@@ -301,6 +303,7 @@ body.tshow #hint{visibility:hidden}
   </details>
 </div>
 
+<div id="ring"></div>
 <nav id="dock">
   <button data-t="sel"><svg width="24" height="24"><use href="#i-sel"/></svg>선택</button>
   <button data-t="crop"><svg width="24" height="24"><use href="#i-crop"/></svg>자르기</button>
@@ -310,6 +313,7 @@ body.tshow #hint{visibility:hidden}
   <button data-t="shape" id="dShape"><svg width="24" height="24"><use href="#i-shape"/></svg>도형</button>
   <i></i>
   <button data-t="erase"><svg width="24" height="24"><use href="#i-erase"/></svg>지우개</button>
+  <button data-t="cut"><svg width="24" height="24"><use href="#i-cut"/></svg>옮기기</button>
   <button data-a="ocr"><svg width="24" height="24"><use href="#i-scan"/></svg>글자 찾기</button>
 </nav>
 
@@ -371,7 +375,8 @@ body.tshow #hint{visibility:hidden}
       <tr><td>끄는 중 Shift</td><td>가로·세로로만 움직이기</td></tr>
       <tr><td>Ctrl+Z / Ctrl+Y</td><td>되돌리기 / 다시</td></tr>
       <tr><td>Ctrl+휠 / Ctrl+0</td><td>확대·축소 / 화면에 맞춤</td></tr>
-      <tr><td>V C T A L R O E</td><td>선택·자르기·글자·화살표·선·네모·동그라미·지우개</td></tr>
+      <tr><td>V C T A L R O E M</td><td>선택·자르기·글자·화살표·선·네모·동그라미·지우개·옮기기</td></tr>
+      <tr><td>[ / ]</td><td>지우개 굵기 줄이기 / 키우기</td></tr>
       <tr><td>Esc</td><td>선택 풀기</td></tr>
     </table>
   </details>
@@ -416,7 +421,7 @@ const S={multi:[],guides:[],
   src:null,srcW:0,srcH:0,crop:{x:0,y:0,w:1,h:1},
   adj:{...PRESETS.print},items:[],nextId:1,sel:null,
   print:{mm:70,dpi:300,mode:'1x'},
-  tool:'sel',eraser:'smart',textMode:'replace',defStyle:'plain',brushPx:22,more:false,panel:null,
+  tool:'sel',eraser:'smart',cutMode:'rect',cutFill:'white',textMode:'replace',defStyle:'plain',brushPx:22,more:false,panel:null,
   zoom:1,fit:true,hold:false,cand:null,candR:3,pick:null,note:'',
   cropC:null,proc:null,procImg:null,procVer:0
 };
@@ -860,6 +865,33 @@ function brushApply(pts,diam){
   const p=makePieceFromMask(m,W,H,0,0,false,S.eraser==='white');if(!p)return;
   S.items.push(p);commit();render();
 }
+/* ---- 옮기기: 네모나 올가미로 고른 부분을 오려서 옮김 ---- */
+function cutPath(g,d,o){
+  const a=d.pts[0],b=d.pts[d.pts.length-1];g.beginPath();
+  if(S.cutMode==='rect'){g.rect(Math.min(a.x,b.x)-o.x,Math.min(a.y,b.y)-o.y,Math.abs(b.x-a.x),Math.abs(b.y-a.y))}
+  else{g.moveTo(a.x-o.x,a.y-o.y);for(const q of d.pts)g.lineTo(q.x-o.x,q.y-o.y);g.closePath()}
+}
+function drawCutDraft(d){
+  const o=origin(),k=1/zoomEff();cx.save();cx.strokeStyle='#3182f6';cx.fillStyle='rgba(49,130,246,.12)';cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;
+  cutPath(cx,d,o);cx.fill();cx.stroke();cx.restore();
+}
+function cutApply(d){
+  if(!S.procImg)return;
+  const W=S.procImg.width,H=S.procImg.height,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');g.fillStyle='#000';cutPath(g,d,{x:S.crop.x,y:S.crop.y});g.fill();
+  const a=g.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);let n=0;
+  for(let i=0;i<W*H;i++)if(a[i*4+3]>110){m[i]=1;n++}
+  if(n<36){toast(S.cutMode==='rect'?'옮길 부분을 끌어서 네모로 골라 주세요.':'옮길 부분의 둘레를 따라 그려 주세요.');render();return}
+  const p=makePieceFromMask(m,W,H,0,0,true,S.cutFill==='white');if(!p){render();return}
+  S.items.push(p);setTool('sel');S.sel=p.id;commit();buildOpts();updateHint();render();
+  toast('끌어서 옮기세요. 빈 자리는 '+(S.cutFill==='white'?'흰색으로':'주변 그림으로')+' 채웠어요.');
+}
+/* ---- 지우개 크기 원 ---- */
+const ring=$('#ring');let ringT;
+function ringAt(x,y){ring.style.width=ring.style.height=S.brushPx+'px';ring.style.left=x+'px';ring.style.top=y+'px';ring.style.display='block'}
+function ringPreview(){const r=cv.getBoundingClientRect();ringAt(r.left+r.width/2,r.top+r.height/2);clearTimeout(ringT);ringT=setTimeout(()=>{ring.style.display='none'},900)}
+cv.addEventListener('pointermove',e=>{if(S.tool==='erase'&&e.pointerType!=='touch'){clearTimeout(ringT);ringAt(e.clientX,e.clientY)}else ring.style.display='none'});
+cv.addEventListener('pointerleave',()=>{ring.style.display='none'});
 const hitOcr=p=>{for(let i=S.ocr.length-1;i>=0;i--)if(inRect(p,S.ocr[i]))return S.ocr[i];return null};
 
 /* ================= 그리기 ================= */
@@ -1135,6 +1167,7 @@ cv.addEventListener('pointerdown',e=>{
   }
   if(T==='arrow'||T==='line'||T==='rect'||T==='ellipse'){drag={m:'shape',kind:T,sx:p.x,sy:p.y};cap();return}
   if(T==='poly'){drag={m:'polypt',sx:p.x,sy:p.y,p:polySnap(p,e.shiftKey)};cap();render();drawPolyDraft(drag.p);return}
+  if(T==='cut'){drag={m:'xcut',pts:[p],sx:p.x,sy:p.y};S.cand=null;cap();return}
   if(T==='erase'){drag={m:'brush',pts:[p],sx:p.x,sy:p.y,moved:false};S.cand=null;cap();return}
   const cur=selItem();
   if(cur){const hs=handlePointsOf(cur),d=hs&&hitHandleList(hs,p);if(d){drag={m:'iresize',d,sx:p.x,sy:p.y,o:{...cur}};cap();return}}
@@ -1157,6 +1190,7 @@ cv.addEventListener('pointermove',e=>{
   else if(drag.m==='new'){drag.x=Math.min(drag.sx,p.x);drag.y=Math.min(drag.sy,p.y);drag.w=Math.abs(dx);drag.h=Math.abs(dy);render();const o=origin(),k=1/zoomEff();cx.save();cx.strokeStyle='#3182f6';cx.fillStyle='rgba(49,130,246,.12)';cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;cx.fillRect(drag.x-o.x,drag.y-o.y,drag.w,drag.h);cx.strokeRect(drag.x-o.x,drag.y-o.y,drag.w,drag.h);cx.restore()}
   else if(drag.m==='shape'){const q=snapEnd(drag.sx,drag.sy,p,drag.kind,e.shiftKey);S.draft=newShape(drag.kind,drag.sx,drag.sy,q.x,q.y,true);render()}
   else if(drag.m==='polypt'){drag.p=polySnap(p,e.shiftKey);render();drawPolyDraft(drag.p)}
+  else if(drag.m==='xcut'){drag.pts.push(p);render();drawCutDraft(drag)}
   else if(drag.m==='brush'){drag.pts.push(p);if(Math.hypot(dx,dy)>4/zoomEff())drag.moved=true;render()}
   else if(drag.m==='imove'){const it=selItem();if(!it)return;if(!drag.moved&&Math.hypot(dx,dy)<2/zoomEff())return;drag.moved=true;{let ax=dx,ay=dy;if(e.shiftKey){if(Math.abs(dx)>=Math.abs(dy))ay=0;else ax=0}const s=e.altKey?{dx:ax,dy:ay,g:[]}:snapMove(it,drag.o,ax,ay);moveItem(it,drag.o,s.dx,s.dy);S.guides=s.g;render()}}
   else if(drag.m==='mmove'){if(!drag.moved&&Math.hypot(dx,dy)<2/zoomEff())return;drag.moved=true;for(const q of drag.os){const t=itemById(q.id);if(t)moveItem(t,q.o,dx,dy)}render()}
@@ -1189,6 +1223,7 @@ function endDrag(e){
   }
   else if(d.m==='polypt'){if(e.type==='pointercancel')render();else polyAdd(d.p)}
   else if(d.m==='textplace'){const t=newText(d.x,d.y,'글자',10*pxPerPt());S.items.push(t);if(!S.ptToast){S.ptToast=1;toast('글자 크기는 한글 pt와 같은 크기예요 (그림 너비 '+S.print.mm+'mm 기준)')}setTool('sel');S.sel=t.id;commit();buildOpts();render();startInline(t)}
+  else if(d.m==='xcut'){if(e.type==='pointercancel')render();else cutApply(d)}
   else if(d.m==='brush'){
     if(!d.moved){if(pickAt(d.pts[0])){buildOpts();updateHint()}else toast('잘 안 잡히면 지우개나 글자 도구로 직접 영역을 잡아 보세요.');render()}
     else brushApply(d.pts,S.brushPx/zoomEff());
@@ -1455,12 +1490,21 @@ function buildOpts(){
       [['arrow','화살표','i-arrow'],['line','선','i-line'],['rect','네모','i-rect'],['ellipse','동그라미','i-ell'],['poly','자유형','i-poly']].forEach(([k,nm,ico])=>{const b=el('button','mode'+(S.tool===k?' on':''),'<svg width="22" height="22"><use href="#'+ico+'"/></svg><span>'+nm+'</span>');b.style.width=innerWidth<=640?'62px':'84px';b.onmousedown=e=>e.preventDefault();b.onclick=()=>setTool(k);r.append(b)});
       rows.push(r);
       if(S.poly){const n=S.poly.pts.length;rows.push(rowOf([lab('점 '+n+'개'),B('점 하나 지우기',polyBack),B('취소',()=>{S.poly=null;buildOpts();updateHint();render()}),B(ic('check',20)+'완성',polyDone,{cls:'pri',title:'점 3개부터 (Enter)'})]))}
+    }else if(S.tool==='cut'){
+      const r=el('div','r');
+      [['rect','네모로','<svg viewBox="0 0 34 22"><rect x="7" y="3" width="20" height="16" stroke-dasharray="3 2.5"/></svg>'],['lasso','올가미로','<svg viewBox="0 0 34 22"><path d="M8 13C5 7 12 2 19 3s10 6 7 11-11 6-15 3c-2-1-3 0-3 2" stroke-dasharray="3 2.5"/></svg>']].forEach(([k,nm,svg])=>{
+        const b=el('button','mode'+(S.cutMode===k?' on':''),svg+'<span>'+nm+'</span>');b.style.width='96px';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{S.cutMode=k;buildOpts();updateHint()};r.append(b)});
+      r.append(sep(),lab('빈 자리'),B('흰색',()=>{S.cutFill='white';buildOpts()},{on:S.cutFill==='white'}),B('주변 그림',()=>{S.cutFill='smart';buildOpts()},{on:S.cutFill==='smart'}));
+      rows.push(r);
+      const t=el('div','r');t.append(el('span','lab','그림 <b>속 일부</b>를 오려서 다른 자리로 옮깁니다 · 그림 <b>테두리</b>를 정하는 건 ‘자르기’'));rows.push(t);
     }else if(S.tool==='erase'){
       const r=el('div','r');
       [['smart','스마트 지우개','M2 11h30','smart'],['white','흰색 지우개','M2 11h10M22 11h10','white']].forEach(([k,nm])=>{
         const svg=k==='smart'?'<svg viewBox="0 0 34 22"><path d="M2 11h30"/><circle cx="17" cy="11" r="7" stroke-dasharray="2.5 2.5" stroke-width="1.4"/></svg>':'<svg viewBox="0 0 34 22"><path d="M2 11h8M24 11h8"/><circle cx="17" cy="11" r="7" stroke-dasharray="2.5 2.5" stroke-width="1.4"/></svg>';
         const b=el('button','mode'+(S.eraser===k?' on':''),svg+'<span>'+nm+'</span>');b.style.width='104px';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{S.eraser=k;buildOpts();updateHint()};r.append(b)});
-      r.append(sep(),lab('붓'),...[[10,'작게'],[22,'보통'],[40,'크게']].map(([v,nm])=>B(nm,()=>{S.brushPx=v;buildOpts()},{on:S.brushPx===v})));
+      {const rg=el('input');rg.type='range';rg.min=4;rg.max=80;rg.step=1;rg.value=S.brushPx;rg.style.width='130px';rg.title='지우개 굵기 ( [ ] 키로도 조절 )';
+      const bv=el('span','val',S.brushPx+'');rg.oninput=()=>{S.brushPx=+rg.value;bv.textContent=rg.value;ringPreview()};
+      r.append(sep(),lab('굵기'),rg,bv)}
       rows.push(r);
       const t=el('div','r');t.append(el('span','lab',S.eraser==='smart'?'지운 자리를 <b>주변 그림으로 이어서</b> 메웁니다 (선이 지나가도 이어 줍니다)':'지운 자리를 <b>그냥 흰색</b>으로 덮습니다 (단순하고 예측하기 쉬움)'));rows.push(t);
     }
@@ -1598,12 +1642,13 @@ function updateHint(){
   else if(S.multi.length>1)t='끌어서 함께 옮기거나 맞춤 버튼을 눌러 보세요';
   else if(selItem())t=S.items.filter(i=>i.type!=='piece').length>1?'Ctrl+클릭으로 여러 개를 골라 줄을 맞출 수 있어요':'';
   else t={
-    sel:innerWidth<=640?'빈 곳을 끌면 화면 이동':(S.items.some(i=>i.type!=='piece'||i.move)?'추가한 글자·도형을 눌러 고르세요':'그림 속 선·글자를 지우거나 옮기려면 지우개로 누르세요'),
-    crop:'끌어서 자를 부분을 정하세요 · 모서리를 끌면 크기가 바뀝니다',
+    sel:innerWidth<=640?'빈 곳을 끌면 화면 이동':(S.items.some(i=>i.type!=='piece'||i.move)?'추가한 글자·도형을 눌러 고르세요':'그림 속 일부를 지우려면 ‘지우개’, 옮기려면 ‘옮기기’를 누르세요'),
+    crop:'그림 테두리를 정해요 · 끌어서 남길 부분을 고르세요 (그림 속 일부를 옮기려면 ‘옮기기’)',
+    cut:(S.cutMode==='rect'?'옮길 부분을 끌어서 네모로 고르세요':'옮길 부분의 둘레를 따라 그리세요')+' · 고른 뒤 끌어서 옮겨요',
     text:{replace:'바꿀 글자 위를 끌어 네모를 그리세요',erase:'지울 글자 위를 끌어 네모를 그리세요',box:'빈칸으로 만들 자리를 끌어 그리세요',text:'글자를 넣을 곳을 누르세요'}[S.textMode],
     arrow:'끌어서 그리세요 · Shift: 45° 단위',line:'끌어서 그리세요 · Shift: 45° 단위',rect:'끌어서 그리세요 · Shift: 정사각형',ellipse:'끌어서 그리세요 · Shift: 원',
     poly:S.poly&&S.poly.pts.length>2?'첫 점을 다시 누르거나 ‘완성’을 누르세요':'꼭짓점을 차례로 누르세요 (3개부터 도형이 돼요)',
-    erase:(S.eraser==='smart'?'문지르면 주변 그림으로 메워 지워요':'문지르면 흰색으로 덮어 지워요')+' · 톡 누르면 덩어리를 잡아 지우거나 옮겨요'}[S.tool]||'';
+    erase:(S.eraser==='smart'?'문지르면 주변 그림으로 메워 지워요':'문지르면 흰색으로 덮어 지워요')+' · [ ] 키로 굵기 조절'}[S.tool]||'';
   h.textContent=t;h.style.display=t?'block':'none';
   if(t!==hintLast){hintLast=t;h.classList.remove('gone');clearTimeout(hintTimer);if(t&&!S.pick&&!S.poly)hintTimer=setTimeout(()=>h.classList.add('gone'),4000)} // gone 은 휴대폰 너비에서만 숨김
 }
@@ -1614,6 +1659,7 @@ function setTool(t){if(t!=='poly')S.poly=null;if(t!=='sel'&&t!=='text'&&S.ocr.le
   const was=S.tool;S.tool=t;S.cand=null;S.pick=null;if(t!=='sel')S.sel=null;if(t==='crop')S.panel=null;
   if(t==='crop'||was==='crop')S.fit=true;
   if(was==='crop'&&t!=='crop')reprocess();
+  if(t!=='erase')ring.style.display='none';
   syncDock();buildOpts();updateHint();applyCursor();render();
 }
 function markDock(){
@@ -1774,7 +1820,8 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();if(copyItems())pasteItems();return}
   if((e.ctrlKey||e.metaKey)&&(e.code==='BracketRight'||e.code==='BracketLeft')){e.preventDefault();const t=selItem();if(t&&S.multi.length<2&&t.type!=='piece')zMove(t,e.shiftKey?(e.code==='BracketRight'?'front':'back'):(e.code==='BracketRight'?'up':'down'));return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();const ids=S.items.filter(i=>i.type!=='piece'||i.move).map(i=>i.id);if(ids.length){setTool('sel');S.multi=ids.length>1?ids:[];S.sel=ids[ids.length-1];S.cand=null;buildOpts();updateHint();render()}return}
-  const K={v:'sel',c:'crop',t:'text',a:'arrow',l:'line',r:'rect',o:'ellipse',e:'erase'}[e.key.toLowerCase()];
+  if(S.tool==='erase'&&!e.ctrlKey&&!e.metaKey&&(e.key==='['||e.key===']')){S.brushPx=Math.max(4,Math.min(80,S.brushPx+(e.key===']'?4:-4)));buildOpts();ringPreview();return}
+  const K={v:'sel',c:'crop',t:'text',a:'arrow',l:'line',r:'rect',o:'ellipse',e:'erase',m:'cut'}[e.key.toLowerCase()];
   if(K&&!e.ctrlKey&&!e.metaKey){S.panel=null;setTool(K);return}
   if(e.key==='Escape'){S.sel=null;S.multi=[];S.ocr=[];S.draft=null;S.cand=null;S.pick=null;S.panel=null;if(S.tool!=='sel')setTool('sel');else{syncDock();updateHint();render()}return}
   if(S.cand){if(e.key==='Enter'||e.key==='Delete'||e.key==='Backspace'){e.preventDefault();candApply(false)}return}
@@ -1862,9 +1909,9 @@ checkResume();
 /* ================= 사용법 안내 ================= */
 const TOUR=[
  ['img','그림 가져오기','캡처한 뒤 이 화면에서 Ctrl+V를 누르거나, 사진·파일을 골라 가져옵니다. 여러 장도 한꺼번에 가져올 수 있어요.'],
- ['crop','필요한 부분만 자르기','아래 도구줄의 자르기로 필요한 부분만 남깁니다. 흰 여백 줄이기, 회전, 반전도 같은 줄에 있어요.'],
+ ['crop','필요한 부분만 자르기','아래 도구줄의 자르기로 그림 테두리를 정해 필요한 부분만 남깁니다. 흰 여백 줄이기, 회전, 반전도 같은 줄에 있어요.'],
  ['adj','흑백 인쇄에 맞게 보정','보정에서 ‘선 진하게’를 누르면 흐린 선이 진해집니다. ‘원본 보기’를 누르고 있으면 비교할 수 있어요.'],
- ['erase','글자·선 지우기','지우개로 슥 문지르면 주변 그림으로 이어서 메웁니다. 톡 누르면 그 덩어리를 잡아 지우거나 옮길 수 있어요.'],
+ ['erase','글자·선 지우기','지우개로 슥 문지르면 주변 그림으로 이어서 메웁니다. 굵기는 막대로 조절해요. 그림 속 일부를 옮기려면 ‘옮기기’로 네모나 올가미로 고른 뒤 끌어 옮기세요.'],
  ['text','새 글자 넣기','글자 도구로 바꿀 곳을 끌어 네모를 그리고 입력하세요. ①, (가), ⓐ, ○, ● 같은 기호는 아래 기호 줄에서 누르면 들어갑니다.'],
  ['shapes','화살표·선·도형 그리기','화살표, 선, 네모, 동그라미를 끌어서 그립니다. 자유형은 꼭짓점을 차례로 눌러 만듭니다. 어두운 배경에서는 ‘흰 테두리’를 켜 보세요.'],
  ['align','여러 개 골라 줄 맞추기','Ctrl을 누른 채 클릭하면 여러 개를 고를 수 있어요. 맞춤 버튼으로 줄을 맞추고, 끌 때는 빨간 점선에 자석처럼 붙습니다.'],
@@ -1942,10 +1989,10 @@ $('#bAiView').onclick=()=>{$('#mInfo').classList.remove('on');$('#aiTxt').value=
 </script>
 <script>
 /* 버전 표시: 여기 한 곳만 고치면 첫 화면과 ⓘ 에 같이 바뀜 */
-const SAEM_VERSION="1.5", SAEM_DATE="2026-11-29";
-document.querySelectorAll(".saemVer").forEach(e=>e.textContent=SAEM_VERSION+" · "+SAEM_DATE);
+const SAEM_VERSION="1.0", SAEM_DATE="2026-12-16";
+document.querySelectorAll(".saemVer").forEach(e=>e.textContent="v"+SAEM_VERSION+(e.hasAttribute("data-short")?"":" ("+SAEM_DATE+")"));
 /* 내려받기 링크: 웹에서 열었을 때만 보임. 지금 페이지 파일을 그대로 저장 */
-if(/^https?:$/.test(location.protocol))document.querySelectorAll(".saemDl").forEach(e=>{e.hidden=false;const a=e.querySelector("a");a.setAttribute("download","샘그림_"+SAEM_VERSION+".html");a.addEventListener("click",ev=>ev.stopPropagation())});
+if(/^https?:$/.test(location.protocol))document.querySelectorAll(".saemDl").forEach(e=>{e.hidden=false;const a=e.querySelector("a");a.setAttribute("download","샘그림_v"+SAEM_VERSION+".html");a.addEventListener("click",ev=>ev.stopPropagation())});
 </script>
 </body>
 </html>
