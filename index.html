@@ -57,10 +57,9 @@ body.dockL #dock i,body.dockR #dock i{width:auto;height:1px;margin:4px 8px}
 body.dockL #dock .dgrip,body.dockR #dock .dgrip{width:auto;height:16px}
 body.dockL #dock .dgrip::before,body.dockR #dock .dgrip::before{width:20px;height:6px}
 body.dockL #opts,body.dockR #opts{bottom:20px}
-body.dockL #scroller{padding-left:100px}
-body.dockR #scroller{padding-right:100px}
 body.dockR #side{right:96px}
 }
+@media(min-width:641px) and (hover:hover){#dock button[data-k]::before,.mode[data-k]::before{content:attr(data-k);position:absolute;top:4px;left:7px;font-size:10px;line-height:1;font-weight:700;color:#b0b8c1;pointer-events:none}#dock button.on[data-k]::before,.mode.on[data-k]::before{color:#90b8f8}.mode{position:relative}}
 #ring{position:fixed;z-index:24;pointer-events:none;display:none;border-radius:50%;border:1.5px solid #3182f6;box-shadow:0 0 0 1px rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.85);transform:translate(-50%,-50%)}
 #dock{position:fixed;z-index:25;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:stretch;gap:2px;max-width:calc(100vw - 16px);overflow-x:auto;background:var(--card);border-radius:22px;box-shadow:0 6px 28px rgba(25,31,40,.18);padding:6px}
 #dock button{flex:none;width:58px;padding:7px 0 5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#6b7684}
@@ -259,7 +258,7 @@ body.tshow #hint{visibility:hidden}
       <button class="btn n" id="bSample">예시 그림으로 해 보기</button>
     </div>
     
-    <small>처리는 이 컴퓨터 안에서만 이루어지고 서버로 보내지 않습니다.<br>made by 1min<br><span class="saemVer" data-short style="color:#b0b8c1;font-size:12px"></span><span class="saemDl" hidden><br><a href="" style="color:inherit;font-weight:700;text-decoration:underline">HTML 파일 내려받기</a><br>받은 파일은 두 번 클릭하면 PC 브라우저에서 열립니다</span></small>
+    <small>처리는 이 컴퓨터 안에서만 이루어지고 서버로 보내지 않습니다.<br><span class="saemVer" data-short style="color:#b0b8c1;font-size:12px"></span><span class="saemDl" hidden><br><a href="" style="color:inherit;font-weight:700;text-decoration:underline">HTML 파일 내려받기</a><br>받은 파일은 두 번 클릭하면 PC 브라우저에서 열립니다</span></small>
   </div>
   <canvas id="cv"></canvas>
 </div>
@@ -321,26 +320,26 @@ body.tshow #hint{visibility:hidden}
 
 <div id="ring"></div>
 <nav id="dock"><b class="dgrip" title="끌어서 도구줄을 아래 · 왼쪽 · 오른쪽으로 옮기기"></b>
-  <button data-t="sel"><svg width="24" height="24"><use href="#i-sel"/></svg>선택</button>
-  <button data-t="crop"><svg width="24" height="24"><use href="#i-crop"/></svg>자르기</button>
-  <button data-a="adj"><svg width="24" height="24"><use href="#i-adj"/></svg>보정</button>
+  <button data-t="sel" data-k="V" title="선택 (V)"><svg width="24" height="24"><use href="#i-sel"/></svg>선택</button>
+  <button data-t="crop" data-k="C" title="자르기 (C)"><svg width="24" height="24"><use href="#i-crop"/></svg>자르기</button>
+  <button data-a="adj" data-k="B" title="보정 (B)"><svg width="24" height="24"><use href="#i-adj"/></svg>보정</button>
   <i></i>
-  <button data-t="text"><svg width="24" height="24"><use href="#i-text"/></svg>글자</button>
-  <button data-t="shape" id="dShape"><svg width="24" height="24"><use href="#i-shape"/></svg>도형</button>
+  <button data-t="text" data-k="T" title="글자 (T)"><svg width="24" height="24"><use href="#i-text"/></svg>글자</button>
+  <button data-t="shape" id="dShape" data-k="S" title="도형 (S)"><svg width="24" height="24"><use href="#i-shape"/></svg>도형</button>
   <i></i>
-  <button data-t="erase"><svg width="24" height="24"><use href="#i-erase"/></svg>지우개</button>
-  <button data-t="cut"><svg width="24" height="24"><use href="#i-cut"/></svg>옮기기</button>
+  <button data-t="erase" data-k="E" title="지우개 (E)"><svg width="24" height="24"><use href="#i-erase"/></svg>지우개</button>
+  <button data-t="cut" data-k="M" title="옮기기 (M)"><svg width="24" height="24"><use href="#i-cut"/></svg>옮기기</button>
 </nav>
 
 <div class="modal" id="mA4"><div class="sheet">
   <h2>출력물에서 보기</h2>
-  <p class="sub">A4 용지에 이 그림이 들어갔을 때의 크기를 가늠해 보세요.</p>
+  <p class="sub">A4에 넣었을 때 그림이 어떤 크기로 보일지 미리 봅니다.</p>
   <div id="a4wrap"><div id="a4page"></div></div>
   <div class="row" style="display:flex;align-items:center;gap:10px"><label style="width:72px;color:var(--sub);font-size:13.5px">그림 너비</label><input type="range" id="a4mm" min="30" max="190" step="1" style="flex:1"><b id="a4val" style="min-width:104px;text-align:right"></b></div>
-  <div class="seg" id="mmChips" style="margin:10px 0"><button data-mm="50">50</button><button data-mm="70">70</button><button data-mm="85">85</button><button data-mm="120">120</button><button data-mm="170">170</button></div>
+  <div class="seg" id="mmChips" style="margin:10px 0" title="자주 쓰는 너비 (mm)"><button data-mm="50">50</button><button data-mm="70">70</button><button data-mm="85">85</button><button data-mm="120">120</button><button data-mm="170">170</button></div>
   <input type="checkbox" id="simOn" style="display:none">
-  <p class="tip">화면과 실제 인쇄는 다릅니다. 중요한 그림은 한 장 뽑아 확인하세요.</p>
-  <div class="list" style="margin-bottom:0"><button class="li" id="a4real"><svg><use href="#i-fit"/></svg><span><div class="t">이 크기로 화면에서 보기</div><div class="d">편집 화면을 실제 인쇄 크기로 맞춥니다</div></span></button></div>
+  <p class="tip">화면과 인쇄는 조금 다를 수 있어요. 중요한 그림은 한 장 뽑아 확인하세요.</p>
+  <div class="list" style="margin-bottom:0"><button class="li" id="a4real"><svg><use href="#i-fit"/></svg><span><div class="t">이 크기로 화면에서 보기</div><div class="d">인쇄될 크기 그대로 보면서 편집해요</div></span></button></div>
   <button class="btn p" id="a4ok" style="width:100%;margin-top:10px">확인</button>
 </div></div>
 
@@ -369,30 +368,26 @@ body.tshow #hint{visibility:hidden}
 <div class="modal" id="mInfo"><div class="sheet">
   <h2>알아두세요</h2>
   <ul class="facts">
-    <li>모든 처리는 이 컴퓨터의 브라우저 안에서만 이루어집니다. 서버로 보내지 않습니다.</li>
-    <li>작업 내용은 <b>어디에도 저장되지 않습니다</b>. 창을 닫으면 사라지니 필요한 결과는 꼭 PNG(또는 SVG)로 저장하세요. 다른 사람이 같은 컴퓨터에서 열어도 남아 있지 않습니다.</li>
-    <li>덮은 곳·지운 곳은 그림에 합쳐져 저장됩니다. 덮기는 보안 수단이 아닙니다.</li>
-    <li>글자는 도구가 짐작해 바꾸지 않고, 직접 지정한 곳만 바뀝니다. 글자 찾기 결과는 틀릴 수 있습니다.</li>
-    <li>단축키는 아래 <b>단축키 보기</b>에서 확인하세요.</li>
-    <li>수업·학교 안에서 쓰는 용도로 만든 도구입니다. 상업적으로는 쓰지 말아 주세요.</li>
+    <li>그림은 이 컴퓨터 안에서만 처리되고, 서버로 보내지 않습니다.</li>
+    <li>작업은 <b>따로 저장되지 않습니다</b>. 창을 닫기 전에 꼭 저장하세요.</li>
+    <li>지우거나 덮은 곳은 저장할 때 그림에 합쳐집니다. 내용을 숨기는 보안 수단은 아닙니다.</li>
+    <li>글자 찾기는 틀릴 수 있으니, 저장 전에 원본과 한 번 비교해 보세요.</li>
+    <li>수업 · 학교 업무용 도구입니다. 상업적으로는 쓰지 말아 주세요.</li>
     <li>버전: <span class="saemVer"></span><span class="saemDl" hidden> · <a href="">HTML 파일 내려받기</a></span></li>
   </ul>
-  <details><summary>단축키 보기 (윈도우)</summary>
+  <details><summary>단축키 (도구 버튼 왼쪽 위의 작은 글자)</summary>
     <table class="keys">
-      <tr><td>Ctrl+C / X / V</td><td>복사 / 잘라내기 / 붙여넣기</td></tr>
-      <tr><td>Ctrl+D</td><td>복제</td></tr>
-      <tr><td>Ctrl+A</td><td>전체 선택</td></tr>
-      <tr><td>Ctrl+클릭 (또는 Shift+클릭)</td><td>여러 개 고르기</td></tr>
-      <tr><td>Delete</td><td>삭제</td></tr>
-      <tr><td>방향키 (Shift: 10칸)</td><td>옮기기</td></tr>
-      <tr><td>Ctrl+] / Ctrl+[</td><td>앞으로 / 뒤로 (Shift 함께: 맨 앞 / 맨 뒤)</td></tr>
-      <tr><td>Alt+끌기</td><td>자석 맞춤 끄기</td></tr>
-      <tr><td>끄는 중 Shift</td><td>가로·세로로만 움직이기</td></tr>
+      <tr><td>V C B T S E M</td><td>선택 · 자르기 · 보정 · 글자 · 도형 · 지우개 · 옮기기</td></tr>
+      <tr><td>A L R O P</td><td>화살표 · 선 · 네모 · 동그라미 · 자유형</td></tr>
       <tr><td>Ctrl+Z / Ctrl+Y</td><td>되돌리기 / 다시</td></tr>
-      <tr><td>Ctrl+휠 / Ctrl+0</td><td>확대·축소 / 화면에 맞춤</td></tr>
-      <tr><td>V C T A L R O E M</td><td>선택·자르기·글자·화살표·선·네모·동그라미·지우개·옮기기</td></tr>
-      <tr><td>[ / ]</td><td>지우개 굵기 줄이기 / 키우기</td></tr>
-      <tr><td>Esc</td><td>선택 풀기</td></tr>
+      <tr><td>Ctrl+C · X · V · D</td><td>복사 · 잘라내기 · 붙여넣기 · 복제</td></tr>
+      <tr><td>Delete · 방향키</td><td>지우기 · 조금씩 옮기기 (Shift: 10칸)</td></tr>
+      <tr><td>Ctrl+클릭 · Ctrl+A</td><td>여러 개 고르기 · 모두 고르기</td></tr>
+      <tr><td>Ctrl+휠 · Ctrl+0</td><td>확대 · 축소 · 화면에 맞춤</td></tr>
+      <tr><td>Ctrl+S · Enter · Esc</td><td>저장 · 자르기 완료 · 선택 풀기</td></tr>
+      <tr><td>[ · ]</td><td>지우개 가늘게 · 굵게</td></tr>
+      <tr><td>Ctrl+] · Ctrl+[</td><td>앞으로 · 뒤로 (Shift: 맨 앞 · 맨 뒤)</td></tr>
+      <tr><td>끄는 중 Shift · Alt</td><td>가로 · 세로로만 · 자석 맞춤 끄기</td></tr>
     </table>
   </details>
   <details><summary>생성형 AI를 사용하시는 경우</summary>
@@ -885,6 +880,14 @@ function candApply(move,solid){
   S.items.push(p);S.sel=move?p.id:null;commit();buildOpts();updateHint();render();
   toast(move?'끌어서 옮기세요.':solid?'흰색으로 지웠습니다.':'지웠습니다. 주변 그림으로 메웠어요.');
 }
+function objsOnPath(pts,r){ // 지우개가 지나간 길에 닿은 글자 · 도형
+  const P=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[i+1]||a,n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/Math.max(1,r/2)));for(let j=0;j<n;j++)P.push({x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n})}
+  return S.items.filter(it=>it.type==='text'?P.some(q=>{const b=bounds(it);return q.x>=b.x-r&&q.x<=b.x+b.w+r&&q.y>=b.y-r&&q.y<=b.y+b.h+r}):it.type==='shape'?P.some(q=>hitShape(it,q)):false);
+}
+function eraseObjs(L){
+  const ids=new Set(L.map(i=>i.id));S.items=S.items.filter(i=>!ids.has(i.id));S.sel=null;S.multi=[];commit();buildOpts();updateHint();render();
+  toast((L.length>1?L.length+'개를':L[0].type==='text'?'글자를':'도형을')+' 지웠어요. 되돌리려면 Ctrl+Z');
+}
 function brushApply(pts,diam){
   const W=S.procImg.width,H=S.procImg.height,c=document.createElement('canvas');c.width=W;c.height=H;
   const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';g.lineWidth=diam;g.strokeStyle='#000';g.fillStyle='#000';
@@ -1049,8 +1052,10 @@ function drawOcr(){
   }
 }
 function applyZoom(){
-  const sc=$('#scroller');sc.style.paddingBottom=Math.min(300,Math.round(sc.clientHeight*.4))+'px';
-  if(S.fit){const padB=Math.min(300,Math.round(sc.clientHeight*.4)),side=(S.panel==='adj'&&innerWidth>640)?348:0;sc.style.paddingRight=(20+side)+'px';const aw=sc.clientWidth-40-side,ah=sc.clientHeight-76-padB;S.zoom=Math.max(.05,Math.min(2,aw/cv.width,Math.max(120,ah)/cv.height))}
+  const sc=$('#scroller'),B=document.body.classList,dk=innerWidth>640?(B.contains('dockL')?'L':B.contains('dockR')?'R':''):''; // 도구줄이 옆이면 아래 여백 대신 옆 여백
+  const padB=dk?200:Math.min(300,Math.round(sc.clientHeight*.4)),side=(S.panel==='adj'&&innerWidth>640)?348:0,dw=dk?96:0;
+  sc.style.paddingBottom=padB+'px';sc.style.paddingLeft=(20+(dk==='L'?dw:0))+'px';sc.style.paddingRight=(20+side+(dk==='R'?dw:0))+'px';
+  if(S.fit){const aw=sc.clientWidth-40-side-dw,ah=sc.clientHeight-76-padB;S.zoom=Math.max(.05,Math.min(2,aw/cv.width,Math.max(120,ah)/cv.height))}
   cv.style.width=Math.round(cv.width*S.zoom)+'px';cv.style.height=Math.round(cv.height*S.zoom)+'px';
   $('#zLab').textContent=Math.round(S.zoom*100)+'%';
 }
@@ -1207,6 +1212,7 @@ cv.addEventListener('pointerdown',e=>{
   }
   const T=S.tool;
   if(S.ocr.length&&(T==='sel'||T==='text')){const c=hitOcr(p);if(c&&!hitItem(p)){drag={m:'pickwait',ocr:c,sx:p.x,sy:p.y,touch:e.pointerType==='touch',lx:e.clientX,ly:e.clientY};cap();return}}
+  if(T==='text'){const h=hitItem(p);if(h&&h.type==='text'){S.sel=h.id;S.cand=null;drag={m:'imove',sx:p.x,sy:p.y,o:{...h},moved:false};cap();buildOpts();updateHint();render();return}}
   if(T==='text'){
     if(S.textMode==='text')drag={m:'textplace',x:p.x,y:p.y,sx:p.x,sy:p.y};
     else drag={m:'new',sx:p.x,sy:p.y,x:p.x,y:p.y,w:0,h:0};
@@ -1272,11 +1278,12 @@ function endDrag(e){
     render();
   }
   else if(d.m==='polypt'){if(e.type==='pointercancel')render();else polyAdd(d.p)}
-  else if(d.m==='textplace'){const t=newText(d.x,d.y,'글자',10*pxPerPt());S.items.push(t);if(!S.ptToast){S.ptToast=1;toast('글자 크기는 한글 pt와 같은 크기예요 (그림 너비 '+S.print.mm+'mm 기준)')}setTool('sel');S.sel=t.id;commit();buildOpts();render();startInline(t)}
+  else if(d.m==='textplace'){const t=newText(d.x,d.y,'글자',10*pxPerPt());S.items.push(t);if(!S.ptToast){S.ptToast=1;toast('글자 크기는 한글 pt와 같은 크기예요 (그림 너비 '+S.print.mm+'mm 기준)')}S.sel=t.id;commit();buildOpts();updateHint();render();startInline(t)}
   else if(d.m==='xcut'){if(e.type==='pointercancel')render();else cutApply(d)}
   else if(d.m==='brush'){
-    if(!d.moved){if(pickAt(d.pts[0])){buildOpts();updateHint()}else toast('잘 안 잡히면 지우개나 글자 도구로 직접 영역을 잡아 보세요.');render()}
-    else brushApply(d.pts,S.brushPx/zoomEff());
+    if(!d.moved){const ho=objsOnPath([d.pts[0]],2/zoomEff());if(ho.length){eraseObjs([ho[ho.length-1]]);return}
+      if(pickAt(d.pts[0])){buildOpts();updateHint()}else toast('잘 안 잡히면 지우개나 글자 도구로 직접 영역을 잡아 보세요.');render()}
+    else{const ho=objsOnPath(d.pts,S.brushPx/zoomEff()/2);if(ho.length)eraseObjs(ho);else brushApply(d.pts,S.brushPx/zoomEff())}
   }
   else if(d.m==='pickwait'){
     if(d.ocr&&!d.moved&&e.type!=='pointercancel')useOcr(d.ocr);else render(); // 그림 속 요소 집기는 지우개에서만
@@ -1287,7 +1294,7 @@ function endDrag(e){
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('dblclick',e=>{
   const hit=hitItem(pt(e));
-  if(hit&&hit.type==='text'){setTool('sel');S.sel=hit.id;buildOpts();render();startInline(hit)}
+  if(hit&&hit.type==='text'){if(S.tool!=='text')setTool('sel');S.sel=hit.id;buildOpts();render();startInline(hit)}
 });
 function clampCrop(c){
   let x=Math.max(0,Math.round(c.x)),y=Math.max(0,Math.round(c.y));
@@ -1322,7 +1329,7 @@ function inkBold(r){
 function createFromRegion(r){
   const kind=S.textMode,c=newCover(r,kind);S.items.push(c);let t=null;
   if(kind==='replace'){const size=Math.max(8,Math.min(400,r.h*.78));t=newText(r.x+r.w/2,r.y+r.h/2,'㉠',size);t.bold=inkBold(r);S.items.push(t)}
-  setTool('sel');S.sel=(t||c).id;commit();buildOpts();updateHint();render();
+  S.sel=(t||c).id;commit();buildOpts();updateHint();render();
   if(t)startInline(t);
 }
 function insertChip(ch){
@@ -1539,7 +1546,7 @@ function buildOpts(){
   else if(S.tool==='crop'){
     rows.push(rowOf([B('전체',()=>{S.crop={x:0,y:0,w:S.srcW,h:S.srcH};commit();render()}),B('흰 여백 줄이기',autoTrim),sep(),
       B(ic('rotl',20),()=>setXf({rot:(S.xf.rot+270)%360}),{cls:'sq',title:'왼쪽 90°'}),B(ic('rotr',20),()=>setXf({rot:(S.xf.rot+90)%360}),{cls:'sq',title:'오른쪽 90°'}),
-      B(ic('flip',20),()=>setXf(oddRot()?{fv:!S.xf.fv}:{fh:!S.xf.fh}),{cls:'sq',title:'좌우 반전'}),sep(),B(ic('check',20)+'완료',()=>setTool('sel'),{cls:'pri'})]));
+      B(ic('flip',20),()=>setXf(oddRot()?{fv:!S.xf.fv}:{fh:!S.xf.fh}),{cls:'sq',title:'좌우 반전'}),sep(),B(ic('check',20)+'완료',()=>setTool('sel'),{cls:'pri',title:'완료 (Enter)'})]));
     const r=el('div','r');r.append(lab('기울기'));const ra=el('input');ra.type='range';ra.min=-15;ra.max=15;ra.step=.1;ra.value=S.xf.angle;ra.style.width='160px';
     const ov=el('span','val',(+S.xf.angle).toFixed(1)+'°');ra.oninput=()=>{ov.textContent=(+ra.value).toFixed(1)+'°'};ra.onchange=()=>setXf({angle:+ra.value});r.append(ra,ov);rows.push(r);
   }
@@ -1558,7 +1565,7 @@ function buildOpts(){
       rows.push(rowOf([B(ic('scan',20)+'글자 찾기',()=>{S.panel=null;ocrRun()},{title:'그림 속 글자를 자동으로 찾아 상자로 표시합니다'}),lab('그림 속 글자를 자동으로 찾아, 눌러서 고칠 수 있어요')]));
     }else if(SHAPES.includes(S.tool)){
       const r=el('div','r');
-      [['arrow','화살표','i-arrow'],['line','선','i-line'],['rect','네모','i-rect'],['ellipse','동그라미','i-ell'],['poly','자유형','i-poly']].forEach(([k,nm,ico])=>{const b=el('button','mode'+(S.tool===k?' on':''),'<svg width="22" height="22"><use href="#'+ico+'"/></svg><span>'+nm+'</span>');b.style.width=innerWidth<=640?'62px':'84px';b.onmousedown=e=>e.preventDefault();b.onclick=()=>setTool(k);r.append(b)});
+      [['arrow','화살표','i-arrow'],['line','선','i-line'],['rect','네모','i-rect'],['ellipse','동그라미','i-ell'],['poly','자유형','i-poly']].forEach(([k,nm,ico])=>{const b=el('button','mode'+(S.tool===k?' on':''),'<svg width="22" height="22"><use href="#'+ico+'"/></svg><span>'+nm+'</span>');b.dataset.k={arrow:'A',line:'L',rect:'R',ellipse:'O',poly:'P'}[k];b.title=nm+' ('+b.dataset.k+')';b.style.width=innerWidth<=640?'62px':'84px';b.onmousedown=e=>e.preventDefault();b.onclick=()=>setTool(k);r.append(b)});
       rows.push(r);
       if(it&&it.type==='shape'){syncShDef(it);rows.push(...itemRows(it))}else if(!S.poly)rows.push(...shDefRows());
       if(S.poly){const n=S.poly.pts.length;rows.push(rowOf([lab('점 '+n+'개'),B('점 하나 지우기',polyBack),B('취소',()=>{S.poly=null;buildOpts();updateHint();render()}),B(ic('check',20)+'완성',polyDone,{cls:'pri',title:'점 3개부터 (Enter)'})]))}
@@ -1712,15 +1719,15 @@ function updateHint(){
   else if(S.pick)t='색을 가져올 곳을 눌러 주세요';
   else if(S.cand)t='파란 부분이 집혔습니다 · 지우거나 옮길 수 있어요';
   else if(S.multi.length>1)t='끌어서 함께 옮기거나 맞춤 버튼을 눌러 보세요';
-  else if(selItem())t=S.items.filter(i=>i.type!=='piece').length>1?'Ctrl+클릭으로 여러 개를 골라 줄을 맞출 수 있어요':'';
+  else if(selItem())t=selItem().type==='piece'?'끌어서 위치를 맞추세요 · Delete 원래대로':'Delete 지우기 · Ctrl+D 복제 · 방향키로 조금씩 옮기기'+(S.items.filter(i=>i.type!=='piece').length>1?' · Ctrl+클릭 여러 개 고르기':'');
   else t={
     sel:innerWidth<=640?'빈 곳을 끌면 화면 이동':(S.items.some(i=>i.type!=='piece'||i.move)?'추가한 글자·도형을 눌러 고르세요':'그림 속 일부를 지우려면 ‘지우개’, 옮기려면 ‘옮기기’를 누르세요'),
-    crop:'그림 테두리를 정해요 · 끌어서 남길 부분을 고르세요',
+    crop:'그림 테두리를 정해요 · 끌어서 남길 부분을 고르세요 · Enter 완료',
     cut:(S.cutMode==='rect'?'옮길 부분을 끌어서 사각형으로 고르세요':'옮길 부분의 둘레를 따라 자유롭게 그리세요')+' · 고른 뒤 끌어서 옮겨요',
     text:{replace:'바꿀 글자 위를 끌어 네모를 그리세요',erase:'지울 글자 위를 끌어 네모를 그리세요',box:'빈칸으로 만들 자리를 끌어 그리세요',text:'글자를 넣을 곳을 누르세요'}[S.textMode],
     arrow:'끌어서 그리세요 · Shift: 45° 단위',line:'끌어서 그리세요 · Shift: 45° 단위',rect:'끌어서 그리세요 · Shift: 정사각형',ellipse:'끌어서 그리세요 · Shift: 원',
     poly:S.poly&&S.poly.pts.length>2?'첫 점을 다시 누르거나 ‘완성’을 누르세요':'꼭짓점을 차례로 누르세요 (3개부터 도형이 돼요)',
-    erase:(S.eraser==='smart'?'문지르면 주변 그림으로 메워 지워요':'문지르면 흰색으로 덮어 지워요')+' · [ ] 키로 굵기 조절'}[S.tool]||'';
+    erase:(S.eraser==='smart'?'문지르면 주변 그림으로 메워 지워요':'문지르면 흰색으로 덮어 지워요')+' · 넣은 글자·도형은 닿으면 통째로 · [ ] 굵기'}[S.tool]||'';
   h.textContent=t;h.style.display=t?'block':'none';
   if(t!==hintLast){hintLast=t;h.classList.remove('gone');clearTimeout(hintTimer);if(t&&!S.pick&&!S.poly)hintTimer=setTimeout(()=>h.classList.add('gone'),4000)} // gone 은 휴대폰 너비에서만 숨김
 }
@@ -1885,6 +1892,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Backspace'||e.key==='Delete'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')){e.preventDefault();polyBack();return}
     if(e.key==='Escape'){e.preventDefault();S.poly=null;buildOpts();updateHint();render();return}
   }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(S.src&&!$('.modal.on')){if(S.inline)endInline(true);$('#bSave').click()}return}
   if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
   if(typing||!S.src||$('.modal.on'))return;
@@ -1893,7 +1901,9 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&(e.code==='BracketRight'||e.code==='BracketLeft')){e.preventDefault();const t=selItem();if(t&&S.multi.length<2&&t.type!=='piece')zMove(t,e.shiftKey?(e.code==='BracketRight'?'front':'back'):(e.code==='BracketRight'?'up':'down'));return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();const ids=S.items.filter(i=>i.type!=='piece'||i.move).map(i=>i.id);if(ids.length){setTool('sel');S.multi=ids.length>1?ids:[];S.sel=ids[ids.length-1];S.cand=null;buildOpts();updateHint();render()}return}
   if(S.tool==='erase'&&!e.ctrlKey&&!e.metaKey&&(e.key==='['||e.key===']')){S.brushPx=Math.max(4,Math.min(80,S.brushPx+(e.key===']'?4:-4)));buildOpts();ringPreview();return}
-  const K={v:'sel',c:'crop',t:'text',a:'arrow',l:'line',r:'rect',o:'ellipse',e:'erase',m:'cut'}[e.key.toLowerCase()];
+  if(S.tool==='crop'&&e.key==='Enter'){e.preventDefault();setTool('sel');return}
+  if(e.key.toLowerCase()==='b'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('#dock [data-a="adj"]').click();return}
+  const K={v:'sel',c:'crop',t:'text',a:'arrow',l:'line',r:'rect',o:'ellipse',p:'poly',e:'erase',m:'cut',s:S.lastShape||'arrow'}[e.key.toLowerCase()];
   if(K&&!e.ctrlKey&&!e.metaKey){S.panel=null;setTool(K);return}
   if(e.key==='Escape'){S.sel=null;S.multi=[];S.ocr=[];S.draft=null;S.cand=null;S.pick=null;S.panel=null;if(S.tool!=='sel')setTool('sel');else{syncDock();updateHint();render()}return}
   if(S.cand){if(e.key==='Enter'||e.key==='Delete'||e.key==='Backspace'){e.preventDefault();candApply(false)}return}
