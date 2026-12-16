@@ -2129,7 +2129,7 @@ $('#bAiView').onclick=()=>{$('#mInfo').classList.remove('on');$('#aiTxt').value=
 </script>
 <script>
 /* 버전 표시: 여기 한 곳만 고치면 첫 화면과 ⓘ 에 같이 바뀜 */
-const SAEM_VERSION="1.0", SAEM_DATE="2026-12-16";
+const SAEM_VERSION="1.1", SAEM_DATE="2026-12-16";
 document.querySelectorAll(".saemVer").forEach(e=>e.textContent="v"+SAEM_VERSION+(e.hasAttribute("data-short")?"":" ("+SAEM_DATE+")"));
 /* 내려받기 링크: 웹에서 열었을 때만 보임. 지금 페이지 파일을 그대로 저장 */
 if(/^https?:$/.test(location.protocol))document.querySelectorAll(".saemDl").forEach(e=>{e.hidden=false;const a=e.querySelector("a");a.setAttribute("download","샘그림_v"+SAEM_VERSION+".html");a.addEventListener("click",ev=>ev.stopPropagation())});
