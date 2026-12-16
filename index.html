@@ -1187,7 +1187,7 @@ function snapEnd(sx,sy,p,shape,shift){
   let dx=p.x-sx,dy=p.y-sy;
   if(shape==='rect'||shape==='ellipse'){if(shift){const m=Math.max(Math.abs(dx),Math.abs(dy));dx=(dx<0?-1:1)*m;dy=(dy<0?-1:1)*m}return {x:sx+dx,y:sy+dy}}
   const ang=Math.atan2(dy,dx)*180/Math.PI,near=Math.round(ang/45)*45,diff=Math.abs(ang-near);
-  if(shift||(true&&diff<4)){const L=Math.hypot(dx,dy),a=near*Math.PI/180;return {x:sx+L*Math.cos(a),y:sy+L*Math.sin(a)}}
+  if(shift){/* 45° 단위 맞춤은 Shift 를 누를 때만 */const L=Math.hypot(dx,dy),a=near*Math.PI/180;return {x:sx+L*Math.cos(a),y:sy+L*Math.sin(a)}}
   return p;
 }
 function handlePointsOf(it){
